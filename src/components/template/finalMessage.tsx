@@ -53,7 +53,9 @@ export const Message = () => {
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  const videoSrc = isMobile ? "/Banner Mobile.mp4" : "/Banner Desktop.mp4";
+  const backgroundImage = isMobile
+    ? "/Banner Mobile.jpeg"
+    : "/Banner Desktop.jpg";
 
   /* =========================
      AUDIO FADE IN
@@ -204,13 +206,14 @@ export const Message = () => {
             )}
 
             {/* VIDEO */}
-            <video
-              autoPlay
-              loop
-              playsInline
-              muted
-              onLoadedData={() => setVideoLoaded(true)}
-              style={{
+            {/* RESPONSIVE BACKGROUND IMAGE */}
+            <Box
+              component="img"
+              src={backgroundImage}
+              onLoad={() => setVideoLoaded(true)}
+              sx={{
+                position: "absolute",
+                inset: 0,
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
@@ -218,9 +221,7 @@ export const Message = () => {
                 opacity: videoLoaded ? 0.8 : 0,
                 transition: "opacity 2s ease",
               }}
-            >
-              <source src={videoSrc} type="video/mp4" />
-            </video>
+            />
 
             {/* OVERLAY */}
             <Box
