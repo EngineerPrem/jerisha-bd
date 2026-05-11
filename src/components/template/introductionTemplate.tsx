@@ -1,481 +1,591 @@
-import React, { useEffect, useState } from "react";
-import { Box, Typography, Button } from "@mui/material";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import {
+  Box,
+  Container,
+  Typography,
+  Button,
+} from "@mui/material";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-type Scene = 1 | 2 | 3 | 4;
-
-type Particle = {
-  id: number;
-  x: number;
-  y: number;
-  delay: number;
-  duration: number;
-  size: number;
-  xOffset: number;
-};
-
-export const IntroductionTemplate = (): React.ReactElement => {
+export const IntroductionTemplate = () => {
   const navigate = useNavigate();
+  const [mousePosition, setMousePosition] = useState({
+    x: 0,
+    y: 0,
+  });
 
-  const [scene, setScene] = useState<Scene>(1);
+  // Mouse Parallax Effect
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({
+        x: (e.clientX / window.innerWidth - 0.5) * 30,
+        y: (e.clientY / window.innerHeight - 0.5) * 30,
+      });
+    };
 
-  /* =========================
-      PARTICLES
-  ========================= */
+    window.addEventListener(
+      "mousemove",
+      handleMouseMove
+    );
 
-  const [particles] = useState<Particle[]>(() =>
-    Array.from({ length: 70 }, (_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      delay: Math.random() * 6,
-      duration: 5 + Math.random() * 5,
-      size: 1 + Math.random() * 3,
-      xOffset: -20 + Math.random() * 40,
+    return () =>
+      window.removeEventListener(
+        "mousemove",
+        handleMouseMove
+      );
+  }, []);
+
+  // Stable Particles
+  const [particles] = useState(() =>
+    [...Array(35)].map(() => ({
+      top: Math.random() * 100,
+      left: Math.random() * 100,
+      size: 2 + Math.random() * 3,
+      duration: 2 + Math.random() * 4,
+      delay: Math.random() * 5,
     }))
   );
-
-  /* =========================
-      CINEMATIC TIMELINE
-  ========================= */
-
-  useEffect(() => {
-    const timers: ReturnType<typeof setTimeout>[] = [];
-
-    /*
-      TIMELINE:
-      0s   -> Scene 1
-      2s   -> Scene 2
-      5s   -> Scene 3
-      8s   -> Scene 4
-    */
-
-    timers.push(setTimeout(() => setScene(2), 2000));
-    timers.push(setTimeout(() => setScene(3), 5000));
-    timers.push(setTimeout(() => setScene(4), 8000));
-
-    return () => timers.forEach(clearTimeout);
-  }, []);
 
   return (
     <Box
       sx={{
-        minHeight: "100dvh",
-
-        width: "100%",
-
-        overflowX: "hidden",
-        overflowY:"auto",
-
-        margin: 0,
-
+        minHeight: "100vh",
+        width: "100vw",
         position: "relative",
-
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-
-        px: 3,
-
+        overflowX: "hidden",
         background:
-          "radial-gradient(circle at center, #1a1206 0%, #050505 60%, #000 100%)",
+          "linear-gradient(135deg, #000000 0%, #080012 40%, #13001d 70%, #000000 100%)",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        px: 2,
       }}
     >
-      {/* =========================
-          MAIN AMBIENT GLOW
-      ========================= */}
-
+      {/* FULL SCREEN CINEMATIC ROTATING BACKGROUND */}
       <Box
         sx={{
-          position: "absolute",
-          width: {
-            xs: 300,
-            md: 700,
-          },
-          height: {
-            xs: 300,
-            md: 700,
-          },
-          borderRadius: "50%",
-          background:
-            "radial-gradient(circle, rgba(245,138,65,0.18), transparent 70%)",
-          filter: "blur(120px)",
+          position: "fixed",
+          inset: 0,
+          width: "100vw",
+          height: "100vh",
+          overflow: "hidden",
           zIndex: 0,
-        }}
-      />
-
-      {/* =========================
-          LIGHT BLOOM TOP
-      ========================= */}
-
-      <Box
-        sx={{
-          position: "absolute",
-          top: "-15%",
-          width: "100%",
-          height: "50%",
-          background: `
-            linear-gradient(
-              180deg,
-              rgba(245,138,65,0.12) 0%,
-              rgba(245,138,65,0.02) 40%,
-              transparent 100%
-            )
-          `,
-          filter: "blur(70px)",
-          zIndex: 0,
-        }}
-      />
-
-      {/* =========================
-          OUTER DIAMOND WITH PREMIUM GLOW
-      ========================= */}
-
-      <motion.div
-        animate={{
-          rotate: [45, 47, 45],
-          scale: [1, 1.02, 1],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        style={{
-          position: "absolute",
-          zIndex: 1,
+          pointerEvents: "none",
         }}
       >
-        <Box
-          sx={{
-            width: {
-              xs: 200,
-              sm: 260,
-              md: 340,
-            },
-            height: {
-              xs: 200,
-              sm: 260,
-              md: 340,
-            },
-
-            border: "2.5px solid rgba(245,138,65,0.95)",
-            borderRadius: "2px",
-
-            boxShadow: `
-              0 0 15px rgba(245,138,65,0.6),
-              0 0 40px rgba(245,138,65,0.4),
-              0 0 80px rgba(245,138,65,0.2),
-              inset 0 0 25px rgba(245,138,65,0.15),
-              inset 0 0 15px rgba(255,255,255,0.02)
-            `,
-
-            transition: "all 0.3s ease",
-
-            "&:hover": {
-              boxShadow: `
-                0 0 25px rgba(245,138,65,0.8),
-                0 0 50px rgba(245,138,65,0.5),
-                0 0 100px rgba(245,138,65,0.3),
-                inset 0 0 30px rgba(245,138,65,0.2)
-              `,
-            }
+        <motion.div
+          animate={{
+            rotate: 360,
           }}
-        />
-      </motion.div>
+          transition={{
+            duration: 90,
+            repeat: Infinity,
+            ease: "linear",
+          }}
+          style={{
+            position: "absolute",
+            top: "-50%",
+            left: "-50%",
+            width: "200vw",
+            height: "200vh",
+            transformOrigin:
+              "center center",
+          }}
+        >
+          <Box
+            sx={{
+              width: "100%",
+              height: "100%",
+              background: `
+                conic-gradient(
+                  from 0deg,
+                  rgba(138,43,226,0.22),
+                  rgba(75,0,130,0.18),
+                  rgba(219,112,147,0.16),
+                  rgba(65,105,225,0.14),
+                  rgba(138,43,226,0.22)
+                )
+              `,
+              filter: "blur(160px)",
+              transform: "scale(1.4)",
+            }}
+          />
+        </motion.div>
+      </Box>
 
-      {/* =========================
-          INNER GLOW
-      ========================= */}
-
+      {/* Cinematic Overlay */}
       <Box
         sx={{
           position: "absolute",
-          width: {
-            xs: 180,
-            md: 280,
-          },
-          height: {
-            xs: 180,
-            md: 280,
-          },
-
-          transform: "rotate(45deg)",
-
+          inset: 0,
           background:
-            "radial-gradient(circle, rgba(245,138,65,0.14), transparent 70%)",
-
-          filter: "blur(30px)",
-
-          zIndex: 0,
+            "radial-gradient(circle at center, transparent 20%, rgba(0,0,0,0.7) 100%)",
+          zIndex: 1,
+          pointerEvents: "none",
         }}
       />
 
-      {/* =========================
-          FLOATING PARTICLES WITH ENHANCED EFFECTS
-      ========================= */}
-
-      {particles.map((p) => (
+      {/* Floating Orbs */}
+      {[
+        {
+          size: 420,
+          top: "8%",
+          left: "10%",
+          color:
+            "rgba(138,43,226,0.35)",
+          duration: 18,
+        },
+        {
+          size: 350,
+          bottom: "10%",
+          right: "10%",
+          color:
+            "rgba(219,112,147,0.25)",
+          duration: 22,
+        },
+        {
+          size: 300,
+          top: "50%",
+          right: "18%",
+          color:
+            "rgba(65,105,225,0.2)",
+          duration: 16,
+        },
+      ].map((orb, index) => (
         <motion.div
-          key={p.id}
-          style={{
-            position: "absolute",
-            left: `${p.x}%`,
-            top: `${p.y}%`,
-            width: p.size,
-            height: p.size,
-            borderRadius: "50%",
-            background: p.size > 2 
-              ? `radial-gradient(circle, #FFD60A, #F58A41)`
-              : "#F58A41",
-            boxShadow: p.size > 2 
-              ? "0 0 12px rgba(255,214,10,0.9), 0 0 25px rgba(245,138,65,0.6)"
-              : "0 0 8px rgba(245,138,65,0.7)",
-            pointerEvents: "none",
-            filter: "blur(0.5px)",
-          }}
+          key={index}
           animate={{
-            y: [0, -150, -200],
-            x: [p.xOffset, 0],
-            opacity: [0, 0.9, 0.6, 0],
-            scale: [0.8, 1, 0.9, 0.5],
+            x: [0, 50, -40, 0],
+            y: [0, -60, 40, 0],
+            scale: [1, 1.2, 1],
           }}
           transition={{
-            duration: p.duration,
-            delay: p.delay,
+            duration: orb.duration,
             repeat: Infinity,
-            ease: "easeOut",
+            ease: "easeInOut",
+          }}
+          style={{
+            position: "absolute",
+            width: orb.size,
+            height: orb.size,
+            borderRadius: "50%",
+            background: `radial-gradient(circle, ${orb.color} 0%, transparent 70%)`,
+            filter: "blur(80px)",
+            zIndex: 1,
+            top: orb.top,
+            left: orb.left,
+            bottom: orb.bottom,
+            right: orb.right,
           }}
         />
       ))}
 
-      {/* =========================
-          CONTENT
-      ========================= */}
+      {/* Twinkling Particles */}
+      {particles.map((particle, i) => (
+        <motion.div
+          key={i}
+          animate={{
+            opacity: [0, 1, 0],
+            scale: [0.5, 1.4, 0.5],
+          }}
+          transition={{
+            duration:
+              particle.duration,
+            repeat: Infinity,
+            delay: particle.delay,
+          }}
+          style={{
+            position: "absolute",
+            top: `${particle.top}%`,
+            left: `${particle.left}%`,
+            width: `${particle.size}px`,
+            height: `${particle.size}px`,
+            borderRadius: "50%",
+            background:
+              "rgba(255,255,255,0.9)",
+            boxShadow:
+              "0 0 12px rgba(255,255,255,0.8)",
+            zIndex: 2,
+          }}
+        />
+      ))}
 
-      <Box
+      {/* MAIN CONTENT */}
+      <Container
+        maxWidth="lg"
         sx={{
           position: "relative",
-          zIndex: 3,
-          textAlign: "center",
-          width: "100%",
-          maxWidth: "850px",
+          zIndex: 5,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "100vh",
         }}
       >
-        <AnimatePresence mode="wait">
-          {/* =========================
-              SCENE 1
-          ========================= */}
+        <motion.div
+          initial={{
+            opacity: 0,
+            scale: 0.92,
+            y: 60,
+          }}
+          animate={{
+            opacity: 1,
+            scale: 1,
+            y: 0,
+          }}
+          transition={{
+            duration: 1.4,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          style={{
+            width: "100%",
+            maxWidth: "920px",
+            position: "relative",
+          }}
+        >
+          {/* Card Glow */}
+          <motion.div
+            animate={{
+              opacity: [0.4, 0.8, 0.4],
+              scale: [1, 1.08, 1],
+            }}
+            transition={{
+              duration: 4,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            style={{
+              position: "absolute",
+              inset: "-30px",
+              background:
+                "radial-gradient(circle, rgba(138,43,226,0.35) 0%, transparent 70%)",
+              filter: "blur(70px)",
+              zIndex: -1,
+            }}
+          />
 
-          {scene === 1 && (
+          {/* Glass Card */}
+          <Box
+            sx={{
+              position: "relative",
+              overflow: "hidden",
+              borderRadius: {
+                xs: "24px",
+                md: "34px",
+              },
+              background:
+                "linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02))",
+              border:
+                "1px solid rgba(255,255,255,0.12)",
+              backdropFilter:
+                "blur(24px)",
+              boxShadow:
+                "0 8px 50px rgba(0,0,0,0.5), 0 0 40px rgba(138,43,226,0.2)",
+              px: {
+                xs: 3,
+                sm: 5,
+                md: 8,
+              },
+              py: {
+                xs: 6,
+                sm: 7,
+                md: 9,
+              },
+            }}
+          >
+            {/* Rotating Border */}
             <motion.div
-              key="scene1"
-              initial={{ opacity: 0, y: 30, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 1.2, ease: "easeOut" }}
-            >
-              <Typography
-                sx={{
-                  color: "rgba(255,255,255,0.7)",
-                  fontSize: {
-                    xs: "0.95rem",
-                    sm: "1.1rem",
-                    md: "1.3rem",
-                  },
-                  letterSpacing: "4px",
-                  fontWeight: 500,
-                  textTransform: "uppercase",
-                }}
-              >
-                Loading something special…
-              </Typography>
-            </motion.div>
-          )}
+              animate={{
+                rotate: 360,
+              }}
+              transition={{
+                duration: 8,
+                repeat: Infinity,
+                ease: "linear",
+              }}
+              style={{
+                position: "absolute",
+                inset: "-2px",
+                borderRadius:
+                  "inherit",
+                background:
+                  "conic-gradient(from 0deg, transparent, rgba(138,43,226,0.4), transparent)",
+                zIndex: -1,
+              }}
+            />
 
-          {/* =========================
-              SCENE 2
-          ========================= */}
-
-          {scene === 2 && (
+            {/* Light Reflection */}
             <motion.div
-              key="scene2"
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 1.3, ease: "easeOut" }}
+              animate={{
+                x: [
+                  "-120%",
+                  "120%",
+                ],
+              }}
+              transition={{
+                duration: 5,
+                repeat: Infinity,
+                ease: "easeInOut",
+                repeatDelay: 2,
+              }}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "40%",
+                height: "100%",
+                background:
+                  "linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)",
+                transform:
+                  "skewX(-20deg)",
+              }}
+            />
+
+            {/* Content */}
+            <Box
+              sx={{
+                position: "relative",
+                zIndex: 5,
+                textAlign: "center",
+              }}
             >
-              <Typography
-                sx={{
-                  color: "#fff",
-                  fontWeight: 900,
-                  lineHeight: 1.05,
-                  fontSize: {
-                    xs: "2rem",
-                    sm: "2.8rem",
-                    md: "5rem",
-                  },
-                  textShadow: "0 0 50px rgba(245,138,65,0.4), 0 4px 20px rgba(0,0,0,0.5)",
-                  letterSpacing: "-1px",
-                }}
-              >
-                Hey Birthday Girl 🎂
-              </Typography>
-            </motion.div>
-          )}
-
-          {/* =========================
-              SCENE 3
-          ========================= */}
-
-          {scene === 3 && (
-            <motion.div
-              key="scene3"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.5, ease: "easeOut" }}
-            >
-              <Typography
-                sx={{
-                  color: "rgba(255,255,255,0.8)",
-                  fontSize: {
-                    xs: "1rem",
-                    sm: "1.15rem",
-                    md: "1.4rem",
-                  },
-                  lineHeight: 1.6,
-                  fontWeight: 400,
-                }}
-              >
-                I made something small… just for you.
-              </Typography>
-
+              {/* Heading */}
               <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1, delay: 0.4, ease: "easeOut" }}
+                initial={{
+                  opacity: 0,
+                  y: 40,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                transition={{
+                  delay: 0.4,
+                  duration: 1,
+                }}
               >
                 <Typography
                   sx={{
-                    color: "#FFD60A",
-                    mt: { xs: 2, md: 3 },
-                    fontWeight: 800,
-                    textShadow: "0 0 25px rgba(255,214,10,0.5), 0 0 15px rgba(245,138,65,0.3)",
+                    fontFamily:
+                      "'Cinzel', serif",
+                    fontWeight: 700,
+                    lineHeight: 1.3,
+                    letterSpacing:
+                      "0.03em",
                     fontSize: {
-                      xs: "1.3rem",
-                      sm: "1.6rem",
-                      md: "1.9rem",
+                      xs: "2rem",
+                      sm: "2.8rem",
+                      md: "4rem",
                     },
-                    letterSpacing: "0.5px",
+                    background:
+                      "linear-gradient(135deg, #ffffff 0%, #e6c7ff 50%, #ffffff 100%)",
+                    WebkitBackgroundClip:
+                      "text",
+                    WebkitTextFillColor:
+                      "transparent",
+                    textShadow:
+                      "0 0 40px rgba(138,43,226,0.6)",
                   }}
                 >
-                  A moment you will remember ❤️
+                  Some people enter
+                  life…
+                  <br />
+                  and unknowingly
+                  become
+                  <br />
+                  part of our soul.
                 </Typography>
               </motion.div>
-            </motion.div>
-          )}
 
-          {/* =========================
-              SCENE 4
-          ========================= */}
-
-          {scene === 4 && (
-            <motion.div
-              key="scene4"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.2 }}
-            >
-              <Typography
-                sx={{
-                  color: "#fff",
-                  mb: { xs: 3, sm: 4, md: 5 },
-                  fontWeight: 700,
-                  lineHeight: 1.5,
-                  fontSize: {
-                    xs: "1.15rem",
-                    sm: "1.5rem",
-                    md: "2.2rem",
-                  },
-                  letterSpacing: "0.3px",
-                }}
-              >
-                Let’s make this moment special ❤️
-              </Typography>
-
-              {/* BUTTON */}
-
+              {/* Divider */}
               <motion.div
-                whileHover={{
-                  scale: 1.08,
-                  y: -5,
+                initial={{
+                  opacity: 0,
+                  scaleX: 0,
                 }}
-                whileTap={{
-                  scale: 0.94,
+                animate={{
+                  opacity: 1,
+                  scaleX: 1,
                 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                transition={{
+                  delay: 0.8,
+                  duration: 1,
+                }}
               >
-                <Button
-                  onClick={() => navigate("/bond")}
+                <Box
                   sx={{
-                    color: "#fff",
-                    border: "1.5px solid rgba(245,138,65,0.9)",
-                    borderRadius: "50px",
-                    px: {
-                      xs: 4,
-                      sm: 5,
-                      md: 7,
+                    width: {
+                      xs: "90px",
+                      md: "130px",
                     },
-                    py: {
-                      xs: 1.3,
-                      md: 1.8,
+                    height: "2px",
+                    mx: "auto",
+                    my: {
+                      xs: 4,
+                      md: 5,
+                    },
+                    background:
+                      "linear-gradient(90deg, transparent, #8a2be2, transparent)",
+                    boxShadow:
+                      "0 0 25px rgba(138,43,226,0.9)",
+                  }}
+                />
+              </motion.div>
+
+              {/* Sub Text */}
+              <motion.div
+                initial={{
+                  opacity: 0,
+                  y: 20,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                transition={{
+                  delay: 1,
+                  duration: 1,
+                }}
+              >
+                <Typography
+                  sx={{
+                    fontFamily:
+                      "'Poppins', sans-serif",
+                    color:
+                      "rgba(255,255,255,0.82)",
+                    lineHeight: 1.9,
+                    fontWeight: 300,
+                    maxWidth:
+                      "720px",
+                    mx: "auto",
+                    mb: {
+                      xs: 5,
+                      md: 6,
                     },
                     fontSize: {
-                      xs: "0.95rem",
-                      sm: "1rem",
-                      md: "1.1rem",
+                      xs: "1rem",
+                      sm: "1.08rem",
+                      md: "1.22rem",
                     },
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "1.5px",
-                    backdropFilter: "blur(16px)",
-                    background: "linear-gradient(135deg, rgba(245,138,65,0.18), rgba(255,214,10,0.08))",
-                    boxShadow: "0 0 30px rgba(245,138,65,0.3), 0 8px 20px rgba(0,0,0,0.3), inset 0 0 15px rgba(255,255,255,0.06)",
-                    position: "relative",
-                    overflow: "hidden",
-                    transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-                    "&::before": {
-                      content: '""',
-                      position: "absolute",
-                      top: 0,
-                      left: "-100%",
-                      width: "100%",
-                      height: "100%",
-                      background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent)",
-                      transition: "left 0.6s ease",
-                    },
-                    "&:hover": {
-                      border: "1.5px solid rgba(255,214,10,0.9)",
-                      background: "linear-gradient(135deg, rgba(245,138,65,0.25), rgba(255,214,10,0.12))",
-                      boxShadow: "0 0 50px rgba(245,138,65,0.5), 0 12px 30px rgba(0,0,0,0.4), inset 0 0 20px rgba(255,255,255,0.08)",
-                      "&::before": {
-                        left: "100%",
-                      }
-                    },
-                    "&:active": {
-                      background: "linear-gradient(135deg, rgba(245,138,65,0.3), rgba(255,214,10,0.15))",
-                    }
                   }}
                 >
-                  Continue ✨
+                  This is not just a
+                  birthday website.
+                  <br />
+                  This is a small piece
+                  of memories,
+                  friendship, pain,
+                  laughter, and people
+                  I never want to lose.
+                </Typography>
+              </motion.div>
+
+              {/* Button */}
+              <motion.div
+                whileHover={{
+                  scale: 1.05,
+                }}
+                whileTap={{
+                  scale: 0.98,
+                }}
+              >
+                <Button
+                  variant="outlined"
+                  onClick={() => navigate("/memories")}
+                  sx={{
+                    position:
+                      "relative",
+                    overflow: "hidden",
+                    borderRadius:
+                      "60px",
+                    px: {
+                      xs: 5,
+                      md: 6,
+                    },
+                    py: {
+                      xs: 1.7,
+                      md: 2,
+                    },
+                    fontSize: {
+                      xs: "1rem",
+                      md: "1.1rem",
+                    },
+                    fontWeight: 600,
+                    fontFamily:
+                      "'Poppins', sans-serif",
+                    textTransform:
+                      "none",
+                    color: "#fff",
+                    border:
+                      "1.5px solid rgba(138,43,226,0.7)",
+                    background:
+                      "linear-gradient(135deg, rgba(138,43,226,0.16), rgba(75,0,130,0.12))",
+                    backdropFilter:
+                      "blur(10px)",
+                    boxShadow:
+                      "0 0 35px rgba(138,43,226,0.45)",
+                    transition:
+                      "all 0.35s ease",
+                    "&:hover": {
+                      border:
+                        "1.5px solid rgba(255,255,255,0.7)",
+                      background:
+                        "linear-gradient(135deg, rgba(138,43,226,0.25), rgba(75,0,130,0.22))",
+                      boxShadow:
+                        "0 0 60px rgba(138,43,226,0.75)",
+                    },
+                  }}
+                >
+                  Enter My Story
                 </Button>
               </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </Box>
+            </Box>
+          </Box>
+        </motion.div>
+      </Container>
+
+      {/* Mouse Parallax Light Rays */}
+      <motion.div
+        style={{
+          position: "absolute",
+          inset: 0,
+          x: mousePosition.x,
+          y: mousePosition.y,
+          pointerEvents: "none",
+          zIndex: 2,
+        }}
+      >
+        <Box
+          sx={{
+            position: "absolute",
+            top: "12%",
+            left: "8%",
+            width: "2px",
+            height: "220px",
+            background:
+              "linear-gradient(180deg, transparent, rgba(138,43,226,0.35), transparent)",
+            transform:
+              "rotate(35deg)",
+            filter: "blur(1px)",
+          }}
+        />
+
+        <Box
+          sx={{
+            position: "absolute",
+            bottom: "18%",
+            right: "12%",
+            width: "2px",
+            height: "250px",
+            background:
+              "linear-gradient(180deg, transparent, rgba(219,112,147,0.3), transparent)",
+            transform:
+              "rotate(-30deg)",
+            filter: "blur(1px)",
+          }}
+        />
+      </motion.div>
     </Box>
   );
 };

@@ -1,9 +1,10 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom"
 import { IntroductionTemplate } from "./components/template/introductionTemplate"
-import { BondSection } from "./components/template/bondTemplate"
-import { CinematicQuestions } from "./components/template/questionSection"
+import { MemoriesTemplate } from "./components/template/bondTemplate"
+import { QuestionsPage } from "./components/template/questionSection"
 import "./App.css";
-import { CinematicBirthday } from "./components/template/whyYouTemplate";
+import { BirthdayRevealTemplate } from "./components/template/birthdayRevealTemplate";
+import { Message } from "./components/template/finalMessage";
 
 
 function App() {
@@ -23,15 +24,17 @@ function App() {
           />
 
           <Route
-            path="/bond"
-            element={<BondSection />}
+            path="/memories"
+            element={<MemoriesTemplate />}
           />
 
           <Route
             path="/questions"
-            element={<CinematicQuestions />}
+            element={<QuestionsPage />}
           />
-          <Route path="/why-you-matter" element ={<CinematicBirthday/>}/>
+          <Route path="/birthdayreveal" element ={<BirthdayRevealTemplate/>}/>
+
+          <Route path="/finalMessage" element ={<Message/>}/>
         </Routes>
       </div>
     </BrowserRouter>
