@@ -54,8 +54,8 @@ export const Message = () => {
   }, []);
 
   const backgroundImage = isMobile
-    ? "/Banner Mobile.jpeg"
-    : "/Banner Desktop.jpg";
+    ? "/Mobile-V3.jpeg"
+    : "/Desktop-V3.jpg";
 
   /* =========================
      AUDIO FADE IN
