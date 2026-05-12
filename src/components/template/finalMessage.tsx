@@ -313,6 +313,19 @@ export const Message = () => {
                   >
                     Thank you for everything ♡
                   </Typography>
+
+                   <Typography
+                    sx={{
+                      fontSize: { xs: 14, md: 20 },
+                      color: "rgba(255,255,255,0.75)",
+                      fontWeight: 400,
+                      marginTop: "8px",
+                      letterSpacing: 1,
+                      textShadow: "0 0 10px rgba(0,0,0,0.6)",
+                    }}
+                  >
+                    Maranthuraatha Jerry🥺❤️‍🩹
+                  </Typography>
                 </motion.div>
               </Box>
             )}
