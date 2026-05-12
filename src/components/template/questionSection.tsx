@@ -26,8 +26,8 @@ interface Question {
 const questionsData: Question[] = [
   {
     id: 1,
-    question: "What was your first impression of me?",
-    subtitle: "Be honest… I can handle it 😭",
+    question: "Describe our bond in your own words.", 
+    subtitle: "Some friendships are difficult to explain.",
     videoUrl: "/Monkey Dance.mp4",
     glowColor: "#9b59b6",
   },
@@ -40,8 +40,8 @@ const questionsData: Question[] = [
   },
   {
   id: 3,
-  question: "Describe our bond in your own words.",
-  subtitle: "Some friendships are difficult to explain.",
+   question: "If someone asks about me, what would you tell them?",
+  subtitle: "I wonder how you describe me to others",
   videoUrl: "/House arrest.mp4",
   glowColor: "#00c6ff",
 },
