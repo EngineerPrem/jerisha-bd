@@ -256,19 +256,24 @@ const SHEET_API =
 
 const sendToSheet = async (answer: string, question: string) => {
   try {
-    await fetch(SHEET_API, {
+    const response = await fetch(SHEET_API, {
       method: "POST",
-      mode: "no-cors",
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": "text/plain;charset=utf-8",
       },
       body: JSON.stringify({
         question,
         answer,
       }),
     });
+
+    const text = await response.text();
+    console.log("Saved", text);
+    return true;
+
   } catch (err) {
     console.log("Sheet Error:", err);
+    return false;
   }
 };
 
@@ -403,24 +408,34 @@ const [started, setStarted] = useState(false);
     setAnswers(updated);
   };
 const handleNext = async () => {
+  if(isWaiting) return;
   if (currentAnswer.trim().length < 40) {
     setShowAlert(true);
     return;
   }
 
   setIsWaiting(true);
-  setCountdown(7);
+  setCountdown(5);
 
-  await sendToSheet(currentAnswer, currentQuestion.question);
+  const success = await sendToSheet(
+    currentAnswer, currentQuestion.question
+  );
 
-  let seconds = 7;
+  if (!success) {
+    setIsWaiting(false);
+    alert("Failed to save answer");
+    return;
+  }
+
+
+  let seconds = 5;
 
   const interval = setInterval(() => {
     seconds--;
 
     setCountdown(seconds);
 
-    if (seconds === 0) {
+    if (seconds <= 0) {
       clearInterval(interval);
 
       setIsWaiting(false);
@@ -886,6 +901,7 @@ const startAudioWithFade = async () => {
                 whileTap={{ scale: 0.96 }}
               >
                 <NextButton
+                  disabled={isWaiting}
                   onClick={handleNext}
                   sx={{
                     borderColor: currentQuestion.glowColor,
